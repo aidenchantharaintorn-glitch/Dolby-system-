@@ -26,38 +26,68 @@ object DolbyAtmosManager {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             try {
                 val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-                val spatializer = audioManager.spatializer
                 
-                // Use reflection for isSpatializationSupported to prevent compile disputes on different SDK stubs
-                val isSupportedMethod = try {
-                    spatializer::class.java.getMethod("isSpatializationSupported")
-                } catch (e: Exception) {
+                // Get Spatializer via reflection to prevent verification / linkage exceptions on older devices and emulators
+                val getSpatializerMethod = try {
+                    AudioManager::class.java.getMethod("getSpatializer")
+                } catch (t: Throwable) {
                     null
                 }
-                spatializerSupport = if (isSupportedMethod != null) {
-                    isSupportedMethod.invoke(spatializer) as Boolean
-                } else {
-                    spatializer.isAvailable
-                }
-
-                spatializerEnabled = spatializer.isAvailable
                 
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    val hasHeadTrackerMethod = try {
-                        spatializer::class.java.getMethod("hasHeadTrackerSupport")
-                    } catch (e: Exception) {
+                val spatializer = getSpatializerMethod?.invoke(audioManager)
+                
+                if (spatializer != null) {
+                    val spatializerClass = spatializer.javaClass
+                    
+                    // isSpatializationSupported reflection
+                    val isSupportedMethod = try {
+                        spatializerClass.getMethod("isSpatializationSupported")
+                    } catch (t: Throwable) {
+                        null
+                    }
+                    
+                    // isAvailable / isEnabled reflection
+                    val isAvailableMethod = try {
+                        spatializerClass.getMethod("isAvailable")
+                    } catch (t: Throwable) {
                         try {
-                            spatializer::class.java.getMethod("isHeadTrackerAvailable")
-                        } catch (ex: Exception) {
+                            spatializerClass.getMethod("isEnabled")
+                        } catch (t2: Throwable) {
                             null
                         }
                     }
-                    if (hasHeadTrackerMethod != null) {
-                        headtrackingSupport = hasHeadTrackerMethod.invoke(spatializer) as Boolean
+                    
+                    spatializerEnabled = if (isAvailableMethod != null) {
+                        isAvailableMethod.invoke(spatializer) as Boolean
+                    } else {
+                        false
                     }
+                    
+                    spatializerSupport = if (isSupportedMethod != null) {
+                        isSupportedMethod.invoke(spatializer) as Boolean
+                    } else {
+                        spatializerEnabled
+                    }
+                    
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        val hasHeadTrackerMethod = try {
+                            spatializerClass.getMethod("hasHeadTrackerSupport")
+                        } catch (t: Throwable) {
+                            try {
+                                spatializerClass.getMethod("isHeadTrackerAvailable")
+                            } catch (t2: Throwable) {
+                                null
+                            }
+                        }
+                        if (hasHeadTrackerMethod != null) {
+                            headtrackingSupport = hasHeadTrackerMethod.invoke(spatializer) as Boolean
+                        }
+                    }
+                    behaviorStr = if (spatializerEnabled) "Active" else "Disabled"
+                } else {
+                    behaviorStr = "No spatializer reference found"
                 }
-                behaviorStr = if (spatializerEnabled) "Active" else "Disabled"
-            } catch (e: Exception) {
+            } catch (e: Throwable) {
                 behaviorStr = "Error checking spatializer: ${e.message}"
             }
         } else {
@@ -91,7 +121,7 @@ object DolbyAtmosManager {
                     }
                 }
             }
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             // Fallback / handling
         }
 
@@ -110,7 +140,7 @@ object DolbyAtmosManager {
                         hasAtmosDecoder = true
                     }
                 }
-            } catch (e: Exception) {}
+            } catch (e: Throwable) {}
         }
 
         // If decoders were found, mark hardware Atmos support as highly probable

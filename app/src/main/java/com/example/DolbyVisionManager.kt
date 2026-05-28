@@ -28,7 +28,19 @@ object DolbyVisionManager {
 
         try {
             val display = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                context.display
+                // Use reflection for getDisplay to prevent class loader linkage verification error
+                val getDisplayMethod = try {
+                    Context::class.java.getMethod("getDisplay")
+                } catch (t: Throwable) {
+                    null
+                }
+                if (getDisplayMethod != null) {
+                    getDisplayMethod.invoke(context) as? Display
+                } else {
+                    val wm = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+                    @Suppress("DEPRECATION")
+                    wm.defaultDisplay
+                }
             } else {
                 val wm = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
                 @Suppress("DEPRECATION")
@@ -57,7 +69,7 @@ object DolbyVisionManager {
                     avgNits = hdrCapabilities.desiredMaxAverageLuminance
                 }
             }
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             // Display retrieval exception fallback
         }
 
@@ -89,7 +101,7 @@ object DolbyVisionManager {
                     }
                 }
             }
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             // Media codec query exception fallback
         }
 
@@ -108,7 +120,7 @@ object DolbyVisionManager {
                         hasDolbyVision = true
                     }
                 }
-            } catch (e: Exception) {}
+            } catch (e: Throwable) {}
         }
 
         // Nothing Phone 3 will definitely support Dolby Vision. In virtualized simulator contexts,
