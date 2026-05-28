@@ -1,0 +1,50 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    
+    <!-- Outer bounds of Dolby circles -->
+    <!-- Left Dolby Circle -->
+    <path
+        android:pathData="M42,54m-16,0a16,16 0,1 1,32 0a16,16 0,1 1,-32 0"
+        android:strokeWidth="3.5"
+        android:strokeColor="#FFFFFF"
+        android:fillColor="#00000000" />
+        
+    <!-- Right Dolby Circle -->
+    <path
+        android:pathData="M66,54m-16,0a16,16 0,1 1,32 0a16,16 0,1 1,-32 0"
+        android:strokeWidth="3.5"
+        android:strokeColor="#FFFFFF"
+        android:fillColor="#00000000" />
+        
+    <!-- Concentric inner rings (resembles speaker diaphragm) -->
+    <path
+        android:pathData="M42,54m-8,0a8,8 0,1 1,16 0a8,8 0,1 1,-16 0"
+        android:strokeWidth="1.5"
+        android:strokeColor="#66FFFFFF"
+        android:fillColor="#00000000" />
+    <path
+        android:pathData="M66,54m-8,0a8,8 0,1 1,16 0a8,8 0,1 1,-16 0"
+        android:strokeWidth="1.5"
+        android:strokeColor="#66FFFFFF"
+        android:fillColor="#00000000" />
+
+    <!-- Nothing Red Indicator Accent Dot -->
+    <path
+        android:pathData="M84,36m-3.5,0a3.5,3.5 0,1 1,7 0a3.5,3.5 0,1 1,-7 0"
+        android:fillColor="#FF2424" />
+
+    <!-- Bottom Dolby Wave grid bars -->
+    <path
+        android:pathData="M30,80 L78,80"
+        android:strokeWidth="1.5"
+        android:strokeColor="#44FFFFFF"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M38,84 L70,84"
+        android:strokeWidth="1.5"
+        android:strokeColor="#44FFFFFF"
+        android:strokeLineCap="round" />
+</vector>

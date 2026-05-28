@@ -1,0 +1,6 @@
+{
+  "name": "Glyph Dolby",
+  "description": "An immersive Dolby Atmos and Dolby Vision diagnostics suite, 3D audio soundstage controller, and Nothing Glyph sync visualizer custom-built for Nothing Phone 3.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
